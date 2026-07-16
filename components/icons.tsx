@@ -26,7 +26,7 @@ interface OzLogoProps {
  */
 export function OzLogo({
   size = 28,
-  color = '#03c75a',
+  color = '#3A7BFF',
   showWord = true,
   dark = false,
 }: OzLogoProps) {
@@ -37,7 +37,7 @@ export function OzLogo({
         alignItems: 'center',
         gap: 8,
         fontWeight: 800,
-        letterSpacing: '-0.04em',
+        letterSpacing: 0,
       }}
     >
       <span
@@ -53,7 +53,7 @@ export function OzLogo({
           fontSize: size * 0.48,
           fontWeight: 900,
           fontFamily: "-apple-system, 'SF Pro Display', sans-serif",
-          letterSpacing: '-0.06em',
+          letterSpacing: 0,
         }}
       >
         Oz
@@ -180,6 +180,113 @@ const ic = {
       <rect x="14" y="4" width="6" height="6" stroke="currentColor" strokeWidth="1.6" />
       <rect x="4" y="14" width="6" height="6" stroke="currentColor" strokeWidth="1.6" />
       <path d="M14 14h3v3M20 14v6M14 20h3" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  ),
+  // ── 마케팅 패키지 랜딩용 추가 아이콘 ──
+  Video: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="6" width="13" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M16 10l5-3v10l-5-3v-4z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  ),
+  Sparkle: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path d="M19 14l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
+  ),
+  Share: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <circle cx="6" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="18" cy="6" r="2.6" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="18" cy="18" r="2.6" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  ),
+  Users: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <circle cx="9" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M16 6.2A3 3 0 0 1 16 13M17.5 19c0-2.4-1.2-4.2-3-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  ),
+  Clock: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 7.5V12l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Doc: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <path d="M6 3h8l4 4v14H6V3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M14 3v4h4M9 12h6M9 16h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  Won: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M4 7l3 10 3-7 2 5 2-5 3 7 3-10"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M3 10.5h18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  ),
+  Target: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+    </svg>
+  ),
+  // ── 운영 채널 브랜드 아이콘 (currentColor 단색) ──
+  Blog: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <rect x="4" y="3.5" width="16" height="17" rx="3" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  ),
+  Instagram: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="17" cy="7" r="1.1" fill="currentColor" />
+    </svg>
+  ),
+  Youtube: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <rect x="2.5" y="6" width="19" height="12" rx="3.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M10.5 9.3l4.2 2.7-4.2 2.7V9.3z" fill="currentColor" />
+    </svg>
+  ),
+  Tiktok: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M13 3.5v10.8a3.4 3.4 0 1 1-3.4-3.4c.35 0 .7.05 1 .15"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M13 3.5c.5 2.4 2.3 4.2 4.7 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  Pin: ({ s = 24 }: IconProps) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 21c4-4.2 6-7.4 6-10.2A6 6 0 0 0 6 10.8C6 13.6 8 16.8 12 21z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="10.5" r="2.2" stroke="currentColor" strokeWidth="1.7" />
     </svg>
   ),
 }

@@ -32,12 +32,16 @@
 // ─────────────────────────────────────────────
 
 import { Icon } from '@iconify/react'
+import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils/cn'
 import type { ImageValue } from '@/lib/content-blocks'
 import { EditOverlay } from '@/components/editable/EditOverlay'
 import type { SaveTarget } from '@/components/editable/EditorProvider'
 
 type MediaUsage = 'logo' | 'product' | 'scene' | 'case' | 'docs'
+
+const DEFAULT_RESPONSIVE_SIZES = '(max-width: 768px) 100vw, 50vw'
+const RESPONSIVE_WIDTHS = [480, 768, 1080, 1440]
 
 interface MediaSlotProps {
   // ── 편집 연결 (신규) ───────────────────────
@@ -92,6 +96,10 @@ interface MediaSlotProps {
   imgClassName?: string
   /** 플레이스홀더 테마 */
   theme?: 'light' | 'dark'
+  /** 이미지가 없을 때 보여줄 기존 목업/컴포넌트. 관리자면 이 영역도 이미지로 교체 가능 */
+  fallback?: ReactNode
+  /** fallback wrapper className */
+  fallbackClassName?: string
 }
 
 /**
@@ -120,6 +128,8 @@ export default function MediaSlot({
   className,
   imgClassName,
   theme = 'light',
+  fallback,
+  fallbackClassName,
 }: MediaSlotProps) {
   const defaultIcon = icon ?? getDefaultIcon(usage)
 
@@ -134,11 +144,18 @@ export default function MediaSlot({
   // 실제 렌더할 이미지 URL 결정
   // value.fallback_url 이 있으면 <picture> 로 WebP+PNG 병행
   const hasImage = !!(value && value.url)
+  const responsiveSrcSet = value?.url ? buildSupabaseTransformSrcSet(value.url) : null
+  const responsiveSrc = value?.url ? buildSupabaseTransformUrl(value.url, 960) : null
+  const effectiveSizes = sizes ?? (responsiveSrcSet ? DEFAULT_RESPONSIVE_SIZES : undefined)
 
   const imageNode = hasImage && value ? (
     value.fallback_url ? (
       <picture>
-        <source srcSet={value.url} type="image/webp" />
+        <source
+          srcSet={responsiveSrcSet ?? value.url}
+          type="image/webp"
+          sizes={effectiveSizes}
+        />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={value.fallback_url}
@@ -146,8 +163,9 @@ export default function MediaSlot({
           width={value.width}
           height={value.height}
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
-          sizes={sizes}
+          sizes={effectiveSizes}
           className={cn(
             'absolute inset-0 w-full h-full',
             fit === 'cover' ? 'object-cover' : 'object-contain',
@@ -158,13 +176,15 @@ export default function MediaSlot({
     ) : (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={value.url}
+        src={responsiveSrc ?? value.url}
         alt={value.alt ?? label}
         width={value.width}
         height={value.height}
         loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         decoding="async"
-        sizes={sizes}
+        srcSet={responsiveSrcSet ?? undefined}
+        sizes={effectiveSizes}
         className={cn(
           'absolute inset-0 w-full h-full',
           fit === 'cover' ? 'object-cover' : 'object-contain',
@@ -174,24 +194,28 @@ export default function MediaSlot({
     )
   ) : null
 
-  const inner = hasImage ? (
-    imageNode
-  ) : (
-    <Placeholder
-      label={label}
-      hint={hint}
-      icon={defaultIcon}
-      filename={legacyFilename ?? blockKey ?? 'unnamed'}
-      theme={theme}
-    />
-  )
+  const fallbackNode = fallback ? (
+    <div className={cn('absolute inset-0', fallbackClassName)}>{fallback}</div>
+  ) : null
+
+  const inner = hasImage
+    ? imageNode
+    : fallbackNode ?? (
+        <Placeholder
+          label={label}
+          hint={hint}
+          icon={defaultIcon}
+          filename={legacyFilename ?? blockKey ?? 'unnamed'}
+          theme={theme}
+        />
+      )
 
   const baseClassName = cn(
     'relative overflow-hidden',
     !fill && 'inline-block',
     className,
   )
-  const baseStyle: React.CSSProperties = { aspectRatio: aspect }
+  const baseStyle: CSSProperties = { aspectRatio: aspect }
 
   // blockKey 없으면 편집 불가 — 그냥 내용만 렌더
   if (!blockKey) {
@@ -221,6 +245,35 @@ export default function MediaSlot({
       {inner}
     </EditOverlay>
   )
+}
+
+function buildSupabaseTransformSrcSet(url: string): string | null {
+  const entries = RESPONSIVE_WIDTHS
+    .map((width) => {
+      const transformed = buildSupabaseTransformUrl(url, width)
+      return transformed ? `${transformed} ${width}w` : null
+    })
+    .filter(Boolean)
+
+  return entries.length > 0 ? entries.join(', ') : null
+}
+
+function buildSupabaseTransformUrl(url: string, width: number): string | null {
+  try {
+    const parsed = new URL(url)
+    const marker = '/storage/v1/object/public/'
+    if (!parsed.pathname.includes(marker)) return null
+
+    parsed.pathname = parsed.pathname.replace(marker, '/storage/v1/render/image/public/')
+    parsed.search = new URLSearchParams({
+      width: String(width),
+      quality: '78',
+      format: 'webp',
+    }).toString()
+    return parsed.toString()
+  } catch {
+    return null
+  }
 }
 
 // ─────────────────────────────────────────────

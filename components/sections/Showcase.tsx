@@ -8,21 +8,38 @@ import { Icon } from '@/components/icons'
 import { EditableText } from '@/components/editable/EditableText'
 import { EditableLink } from '@/components/editable/EditableLink'
 import MediaSlot from '@/components/ui/MediaSlot'
+import { DynamicCTA } from '@/components/cta/DynamicCTA'
 import {
   pickTextOrUndef,
   pickImageOrUndef,
   pickLinkOrUndef,
   type ContentBlock,
 } from '@/lib/content-blocks'
+import type { CtaButton } from '@/lib/admin/types'
 
 interface Props {
   blocks: Record<string, ContentBlock>
+  ctas?: CtaButton[]
 }
 
-export function Showcase({ blocks }: Props) {
+export function Showcase({ blocks, ctas }: Props) {
   return (
-    <section className="showcase-dark py-section">
-      <div className="container-oz">
+    // 외부 wrapper : 다크 배경 + 패딩만 (grid 없음)
+    // 잘못된 상태로는 <section className="showcase-dark"> 였는데
+    // showcase-dark 안에 grid md:grid-cols-2 가 있어서 페이지 전체가
+    // 좌우 2단으로 갈라지고 container-oz 가 좌측 좁은 컬럼에 갇혔던 버그.
+    <section className="py-section bg-surface-dark text-white relative overflow-hidden">
+      {/* 브랜드 블루-퍼플 글로우 (우상단 radial gradient blur) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-[20%] -right-[10%] w-[60%] h-[140%] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(58, 123, 255, 0.24), rgba(120, 97, 255, 0.16) 42%, transparent 72%)',
+          filter: 'blur(80px)',
+        }}
+      />
+      <div className="container-oz relative">
         {/* 섹션 헤드 — 라이트 톤 카피 */}
         <div className="text-center max-w-[780px] mx-auto mb-16">
           <span className="eyebrow">
@@ -77,7 +94,7 @@ export function Showcase({ blocks }: Props) {
               />
             </span>
             <h2 className="text-h1 text-white break-keep mt-4 mb-4">
-              <span style={{ color: '#17e06d' }}>
+              <span style={{ color: '#7C8CFF' }}>
                 <EditableText
                   as="span"
                   blockKey="home.showcase.main.headline.pre"
@@ -112,18 +129,17 @@ export function Showcase({ blocks }: Props) {
                 pagePath="/"
               />
             </p>
-            <EditableLink
-              blockKey="home.showcase.cta"
-              fallback={{ label: '0원으로 시작하기', href: '#apply', target: '_self' }}
-              value={pickLinkOrUndef(blocks, 'home.showcase.cta')}
-              pagePath="/"
-              className="btn lg !bg-[#17e06d] !text-ink-900"
+            <DynamicCTA
+              placement="showcase"
+              ctas={ctas}
+              fallback={{ label: '0원으로 시작하기', href: '#apply' }}
+              className="btn lg !bg-[#7C8CFF] !text-ink-900"
             >
               <span className="flex items-center gap-2">
-                {pickLinkOrUndef(blocks, 'home.showcase.cta')?.label ?? '0원으로 시작하기'}
+                {ctas?.[0]?.label ?? '0원으로 시작하기'}
                 <Icon.Arrow s={18} />
               </span>
-            </EditableLink>
+            </DynamicCTA>
           </div>
 
           <div className="relative">

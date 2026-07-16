@@ -4,32 +4,40 @@
 // ─────────────────────────────────────────────
 'use client'
 
-import { OzLogo } from '@/components/icons'
 import { EditableText } from '@/components/editable/EditableText'
 import { EditableLink } from '@/components/editable/EditableLink'
+import { DynamicCTA } from '@/components/cta/DynamicCTA'
 import {
   pickTextOrUndef,
   pickLinkOrUndef,
   type ContentBlock,
 } from '@/lib/content-blocks'
+import { SITE_PHONE, SITE_PHONE_HREF } from '@/lib/contact'
+import type { CtaButton } from '@/lib/admin/types'
 
 interface Props {
   blocks: Record<string, ContentBlock>
+  ctas?: CtaButton[]
 }
 
-export function Footer({ blocks }: Props) {
+export function Footer({ blocks, ctas }: Props) {
   const serviceLinks = [
-    { key: 'home.footer.service.link1', label: '기능 소개', href: '#features' },
-    { key: 'home.footer.service.link2', label: '리뷰 자동화', href: '#review' },
-    { key: 'home.footer.service.link3', label: 'place+ 마크', href: '#placeplus' },
-    { key: 'home.footer.service.link4', label: '가격 안내', href: '#pricing' },
+    { key: 'home.footer.service.v2.ozlab', label: '오즈랩페이 기능', href: '/#features' },
+    { key: 'home.footer.service.v3.naverPos', label: '네이버 POS · 카드 단말기', href: '/naver-pos' },
+    { key: 'home.footer.service.v3.applePay', label: '애플페이 결제 단말기', href: '/apple-pay-pos' },
+    { key: 'home.footer.service.v2.internet', label: '사업자 인터넷', href: '/internet' },
+    { key: 'home.footer.service.v2.tableorder', label: '테이블오더', href: '/business/torder' },
+    { key: 'home.footer.service.v2.cctv', label: 'CCTV', href: '/business/cctv' },
+    { key: 'home.footer.service.v2.marketing', label: '사업자 마케팅지원', href: '/marketing-support' },
+    { key: 'home.footer.service.v2.tips', label: '꿀팁', href: '/tips' },
+    { key: 'home.footer.service.v2.blog', label: '블로그', href: '/blog' },
   ]
 
+  // supportLinks 의 "상담 신청"은 DynamicCTA 로 별도 처리 (어트리뷰션 추적)
   const supportLinks = [
-    { key: 'home.footer.support.link1', label: '1588-0000 (평일 9–18시)', href: 'tel:1588-0000' },
-    { key: 'home.footer.support.link2', label: '상담 신청', href: '#apply' },
-    { key: 'home.footer.support.link3', label: '자주 묻는 질문', href: '#faq' },
-    { key: 'home.footer.support.link4', label: '이용약관 · 개인정보처리방침', href: '#' },
+    { key: 'home.footer.support.v2.phone', label: `${SITE_PHONE} (평일 9–18시)`, href: SITE_PHONE_HREF },
+    { key: 'home.footer.support.v2.faq', label: '자주 묻는 질문', href: '/#faq' },
+    { key: 'home.footer.support.v2.privacy', label: '개인정보처리방침', href: '/legal/privacy-policy.pdf' },
   ]
 
   return (
@@ -38,7 +46,13 @@ export function Footer({ blocks }: Props) {
         {/* 좌측 — 로고 + 카피 */}
         <div>
           <div className="mb-4">
-            <OzLogo size={28} dark />
+            {/* 리브랜드 — 다크 배경용 흰 로고 */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/ozlabpay-logo-horizontal-white.png"
+              alt="오즈랩페이"
+              className="h-8 w-auto"
+            />
           </div>
           <p className="text-sm leading-relaxed mb-2">
             <EditableText
@@ -106,11 +120,37 @@ export function Footer({ blocks }: Props) {
             />
           </h5>
           <div className="flex flex-col gap-2">
-            {supportLinks.map((l) => (
+            {/* 전화 (1번 링크) */}
+            <EditableLink
+              key={supportLinks[0].key}
+              blockKey={supportLinks[0].key}
+              fallback={{ label: supportLinks[0].label, href: supportLinks[0].href, target: '_self' }}
+              value={pickLinkOrUndef(blocks, supportLinks[0].key)}
+              pagePath="/"
+              className="text-sm text-ink-300 hover:text-white transition-colors"
+            />
+            {/* 상담 신청 — DynamicCTA (어트리뷰션 추적)
+                다크 푸터에서 유일한 컬러 CTA. 브랜드 블루→퍼플 그라데이션 +
+                흰 글자 = 가독성·주목도 모두 최대.
+                disableStyleClass 로 DB 의 'btn btn-ghost' 매핑 차단하고
+                className 으로 컴팩트 사이즈(px-4 py-2)와 화살표(after pseudo)를 직접 통제. */}
+            <DynamicCTA
+              placement="footer"
+              ctas={ctas}
+              fallback={{ label: '상담 신청', href: '#apply' }}
+              className="inline-flex items-center justify-center gap-1.5 mt-1 px-4 py-2 rounded-full
+                         bg-brand-gradient text-white text-sm font-semibold w-fit
+                         shadow-brand transition-all
+                         hover:brightness-110 hover:shadow-violet
+                         after:ml-0.5 after:content-['→'] after:font-normal"
+              disableStyleClass
+            />
+            {/* FAQ + 약관 (3-4번 링크) */}
+            {supportLinks.slice(1).map((l) => (
               <EditableLink
                 key={l.key}
                 blockKey={l.key}
-                fallback={{ label: l.label, href: l.href, target: '_self' }}
+                fallback={{ label: l.label, href: l.href, target: l.href.endsWith('.pdf') ? '_blank' : '_self' }}
                 value={pickLinkOrUndef(blocks, l.key)}
                 pagePath="/"
                 className="text-sm text-ink-300 hover:text-white transition-colors"

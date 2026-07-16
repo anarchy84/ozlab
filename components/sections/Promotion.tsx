@@ -8,21 +8,35 @@ import { Icon } from '@/components/icons'
 import { EditableText } from '@/components/editable/EditableText'
 import { EditableLink } from '@/components/editable/EditableLink'
 import MediaSlot from '@/components/ui/MediaSlot'
+import { DynamicCTA } from '@/components/cta/DynamicCTA'
 import {
   pickTextOrUndef,
   pickImageOrUndef,
   pickLinkOrUndef,
   type ContentBlock,
 } from '@/lib/content-blocks'
+import type { CtaButton } from '@/lib/admin/types'
 
 interface Props {
   blocks: Record<string, ContentBlock>
+  ctas?: CtaButton[]
 }
 
-export function Promotion({ blocks }: Props) {
+export function Promotion({ blocks, ctas }: Props) {
   return (
-    <section className="showcase-dark py-section">
-      <div className="container-oz">
+    // 외부 wrapper : 다크 배경 + 패딩 (grid 컨테이너 X — 안쪽 박스에서 grid 처리)
+    <section className="py-section bg-surface-dark text-white relative overflow-hidden">
+      {/* 브랜드 블루-퍼플 글로우 (우상단) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-[30%] -right-[15%] w-[600px] h-[600px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(58, 123, 255, 0.24), rgba(120, 97, 255, 0.16) 42%, transparent 72%)',
+          filter: 'blur(80px)',
+        }}
+      />
+      <div className="container-oz relative">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* 좌측 카피 */}
           <div>
@@ -44,7 +58,7 @@ export function Promotion({ blocks }: Props) {
                 pagePath="/"
               />
               <br />
-              <span style={{ color: '#17e06d' }}>
+              <span style={{ color: '#7C8CFF' }}>
                 <EditableText
                   as="span"
                   blockKey="home.promotion.headline.line2"
@@ -79,18 +93,17 @@ export function Promotion({ blocks }: Props) {
                 pagePath="/"
               />
             </p>
-            <EditableLink
-              blockKey="home.promotion.cta"
-              fallback={{ label: '지금 신청하기', href: '#apply', target: '_self' }}
-              value={pickLinkOrUndef(blocks, 'home.promotion.cta')}
-              pagePath="/"
+            <DynamicCTA
+              placement="promotion"
+              ctas={ctas}
+              fallback={{ label: '지금 신청하기', href: '#apply' }}
               className="btn btn-primary lg"
             >
               <span className="flex items-center gap-2">
-                {pickLinkOrUndef(blocks, 'home.promotion.cta')?.label ?? '지금 신청하기'}
+                {ctas?.[0]?.label ?? '지금 신청하기'}
                 <Icon.Arrow s={18} />
               </span>
-            </EditableLink>
+            </DynamicCTA>
           </div>
 
           {/* 우측 0원 프로모 이미지 */}
