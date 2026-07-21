@@ -29,7 +29,7 @@ export interface AdminGuardState {
   loading: boolean
   /** 로그인 사용자 (없으면 null) */
   user: User | null
-  /** 관리자 권한이 있는지 — 현재는 로그인 여부와 동일 */
+  /** 인라인 편집 권한이 있는지 — 편집 role(super_admin/admin/marketing) 인 경우만 true */
   isAdmin: boolean
 }
 
@@ -47,6 +47,9 @@ const AdminGuardContext = createContext<AdminGuardState>(DEFAULT_STATE)
 //   · getUser() 최초 1회
 //   · onAuthStateChange() 구독 1개만 유지
 // -------------------------------------------------------------
+// 인라인 편집이 가능한 role — content_blocks RLS(content_blocks_admin_write)와 일치시킬 것
+const EDITOR_ROLES = ['super_admin', 'admin', 'marketing']
+
 export function AdminGuardProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AdminGuardState>(DEFAULT_STATE)
 
@@ -54,24 +57,32 @@ export function AdminGuardProvider({ children }: { children: React.ReactNode }) 
     const supabase = createClient()
     let mounted = true
 
+    // 로그인만으론 부족 — 실제 편집 role(super_admin/admin/marketing) 인지까지 확인.
+    // current_user_role() 은 authenticated 에 EXECUTE 허용됨. 실패 시 편집 불가(안전 기본값).
+    async function resolveIsEditor(user: User | null): Promise<boolean> {
+      if (!user) return false
+      try {
+        const { data, error } = await supabase.rpc('current_user_role')
+        if (error) return false
+        return typeof data === 'string' && EDITOR_ROLES.includes(data)
+      } catch {
+        return false
+      }
+    }
+
     // 초기 사용자 조회 — 전체 앱에서 단 1회
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      const isAdmin = await resolveIsEditor(user)
       if (!mounted) return
-      setState({
-        loading: false,
-        user,
-        isAdmin: !!user,
-      })
+      setState({ loading: false, user, isAdmin })
     })
 
     // 로그인/로그아웃 이벤트 구독 — 세션 만료 시 자동 반영
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const user = session?.user ?? null
+      const isAdmin = await resolveIsEditor(user)
       if (!mounted) return
-      setState({
-        loading: false,
-        user: session?.user ?? null,
-        isAdmin: !!session?.user,
-      })
+      setState({ loading: false, user, isAdmin })
     })
 
     return () => {
