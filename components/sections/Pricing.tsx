@@ -8,6 +8,7 @@
 'use client'
 
 import { EditableText } from '@/components/editable/EditableText'
+import { useAdminGuard } from '@/hooks/useAdminGuard'
 import MediaSlot from '@/components/ui/MediaSlot'
 import {
   pickTextOrUndef,
@@ -36,10 +37,10 @@ const ITEMS: PriceItem[] = [
   { idx: 4, tag: '구성 4', name: '15인치 윈도우 POS Premium', orig: '1,315,000', now: '622,600', colors: ['White', 'Black'], featured: false },
   { idx: 5, tag: '구성 5', name: '15인치 오더 POS Lite', orig: '940,500', now: '315,700', colors: ['White', 'Black'], featured: false },
   { idx: 6, tag: '구성 6', name: '15인치 오더 POS Basic', orig: '1,038,500', now: '371,800', colors: ['White', 'Black'], featured: false },
-  { idx: 7, tag: '구성 7', name: '15인치 오더 POS Premium', orig: '1,138,500', now: '513,700', colors: ['White', 'Black'], featured: false },
 ]
 
 export function Pricing({ blocks }: Props) {
+  const { isAdmin } = useAdminGuard()
   return (
     <section id="pricing" className="py-section">
       <div className="container-oz">
@@ -91,34 +92,52 @@ export function Pricing({ blocks }: Props) {
           </p>
         </div>
 
-        {/* 상품 라인업 히어로 이미지 */}
-        <div className="max-w-[520px] mx-auto mb-12 rounded-2xl overflow-hidden shadow-lg">
+        {/* 상품 구성 대표 배너 이미지 (중앙) */}
+        <div className="max-w-[900px] mx-auto mb-12 rounded-2xl overflow-hidden shadow-lg bg-ink-50">
           <MediaSlot
             blockKey="home.pricing.lineup"
             value={pickImageOrUndef(blocks, 'home.pricing.lineup')}
-            aspect="4/3"
-            label="오즈랩페이 상품 라인업"
-            hint="assets/product-grid.png"
+            aspect="16/9"
+            label="상품 구성 대표 이미지"
+            hint="상품 라인업·제품 배너 이미지 (가로형 권장)"
             pagePath="/"
             fit="contain"
           />
         </div>
 
-        {/* 7 카드 그리드 */}
+        {/* 상품 구성 카드 그리드 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {ITEMS.map((it) => (
+          {ITEMS.map((it) => {
+            // BEST 는 태그 텍스트가 'BEST' 인 카드에만 (여러 개 선택 가능)
+            const tagText = (pickTextOrUndef(blocks, `home.pricing.card${it.idx}.tag`) ?? it.tag).trim()
+            const isBest = tagText.toUpperCase() === 'BEST'
+            const setVal = pickTextOrUndef(blocks, `home.pricing.card${it.idx}.set`) ?? ''
+            return (
             <div
               key={it.idx}
-              className={`price-card ${it.featured ? 'featured' : ''}`}
+              className={`price-card ${isBest ? 'featured' : ''}`}
             >
-              <div className="price-tag">
-                <EditableText
-                  as="span"
-                  blockKey={`home.pricing.card${it.idx}.tag`}
-                  fallback={it.tag}
-                  value={pickTextOrUndef(blocks, `home.pricing.card${it.idx}.tag`)}
-                  pagePath="/"
-                />
+              <div className="flex items-center justify-center gap-1.5 mb-3">
+                <span className="price-tag !mb-0">
+                  <EditableText
+                    as="span"
+                    blockKey={`home.pricing.card${it.idx}.tag`}
+                    fallback={it.tag}
+                    value={pickTextOrUndef(blocks, `home.pricing.card${it.idx}.tag`)}
+                    pagePath="/"
+                  />
+                </span>
+                {(setVal || isAdmin) && (
+                  <span className="inline-block rounded-sm bg-brand-soft px-2 py-1 text-[11px] font-extrabold tracking-wider text-brand-deep">
+                    <EditableText
+                      as="span"
+                      blockKey={`home.pricing.card${it.idx}.set`}
+                      fallback={setVal || '○종 SET'}
+                      value={pickTextOrUndef(blocks, `home.pricing.card${it.idx}.set`)}
+                      pagePath="/"
+                    />
+                  </span>
+                )}
               </div>
               <EditableText
                 as="h3"
@@ -126,6 +145,7 @@ export function Pricing({ blocks }: Props) {
                 fallback={it.name}
                 value={pickTextOrUndef(blocks, `home.pricing.card${it.idx}.name`)}
                 pagePath="/"
+                className="whitespace-pre-line break-keep"
               />
               <div className="price-img">
                 <MediaSlot
@@ -172,7 +192,8 @@ export function Pricing({ blocks }: Props) {
                 ))}
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
 
         <p className="text-center mt-8 text-sm text-ink-400 break-keep">
