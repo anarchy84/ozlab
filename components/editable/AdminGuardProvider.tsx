@@ -58,10 +58,8 @@ export function AdminGuardProvider({ children }: { children: React.ReactNode }) 
     let mounted = true
 
     // 로그인만으론 부족 — 실제 편집 role(super_admin/admin/marketing) 인지까지 확인.
-    // ⚠️ current_user_role() 은 authenticated 의 EXECUTE 가 회수돼 있어(phase_a 하드닝
-    //    마이그레이션 20260429000003) 브라우저에서 직접 RPC 호출하면 42501 로 실패한다.
-    //    authenticated 에 grant 된 RPC 는 get_my_admin_profile() 하나뿐이므로 그걸 쓴다.
-    //    (서버 어드민 게이트 lib/admin/auth-helpers.ts 와 동일 패턴). 실패 시 편집 불가(안전 기본값).
+    // role 조회는 authenticated 에 grant 된 get_my_admin_profile() 로 함
+    // (서버 어드민 게이트 lib/admin/auth-helpers.ts 와 동일 패턴). 실패 시 편집 불가(안전 기본값).
     async function resolveIsEditor(user: User | null): Promise<boolean> {
       if (!user) return false
       try {
@@ -76,19 +74,31 @@ export function AdminGuardProvider({ children }: { children: React.ReactNode }) 
       }
     }
 
-    // 초기 사용자 조회 — 전체 앱에서 단 1회
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
+    // user 를 받아 role 조회 후 상태 반영. supabase 호출을 포함하므로
+    // ⚠️ onAuthStateChange 콜백 '안'에서 직접 await 하면 안 된다(아래 주석 참조).
+    async function apply(user: User | null) {
       const isAdmin = await resolveIsEditor(user)
       if (!mounted) return
       setState({ loading: false, user, isAdmin })
+    }
+
+    // 초기 사용자 조회 — 전체 앱에서 단 1회
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      void apply(user)
     })
 
     // 로그인/로그아웃 이벤트 구독 — 세션 만료 시 자동 반영
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    //
+    // ⚠️ 데드락 주의 : onAuthStateChange 콜백은 GoTrueClient 의 auth 락을 쥔 채
+    //    실행된다. 이 콜백을 async 로 만들고 안에서 supabase.rpc()(내부적으로 세션
+    //    락 필요)를 await 하면 락이 서로를 기다리며 영영 안 풀려 isAdmin 이 true 로
+    //    갱신되지 않는다(=편집 UI 가 안 뜸). 실제로 초기 INITIAL_SESSION 이벤트에서
+    //    이 데드락이 발생했었다.
+    //    → 콜백은 '동기'로 즉시 반환하고, 실제 RPC 호출은 setTimeout 으로 다음 tick
+    //      (락 밖)으로 미뤄서 수행한다.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const user = session?.user ?? null
-      const isAdmin = await resolveIsEditor(user)
-      if (!mounted) return
-      setState({ loading: false, user, isAdmin })
+      setTimeout(() => { void apply(user) }, 0)
     })
 
     return () => {
