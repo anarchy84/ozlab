@@ -58,13 +58,19 @@ export function AdminGuardProvider({ children }: { children: React.ReactNode }) 
     let mounted = true
 
     // 로그인만으론 부족 — 실제 편집 role(super_admin/admin/marketing) 인지까지 확인.
-    // current_user_role() 은 authenticated 에 EXECUTE 허용됨. 실패 시 편집 불가(안전 기본값).
+    // ⚠️ current_user_role() 은 authenticated 의 EXECUTE 가 회수돼 있어(phase_a 하드닝
+    //    마이그레이션 20260429000003) 브라우저에서 직접 RPC 호출하면 42501 로 실패한다.
+    //    authenticated 에 grant 된 RPC 는 get_my_admin_profile() 하나뿐이므로 그걸 쓴다.
+    //    (서버 어드민 게이트 lib/admin/auth-helpers.ts 와 동일 패턴). 실패 시 편집 불가(안전 기본값).
     async function resolveIsEditor(user: User | null): Promise<boolean> {
       if (!user) return false
       try {
-        const { data, error } = await supabase.rpc('current_user_role')
+        const { data, error } = await supabase.rpc('get_my_admin_profile')
         if (error) return false
-        return typeof data === 'string' && EDITOR_ROLES.includes(data)
+        // Table 반환이라 array — 첫 행의 role 만 확인
+        const row = Array.isArray(data) ? data[0] : data
+        const role = row?.role
+        return typeof role === 'string' && EDITOR_ROLES.includes(role)
       } catch {
         return false
       }
