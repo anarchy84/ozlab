@@ -151,6 +151,7 @@ export function Showcase({ blocks, ctas }: Props) {
               hint="assets/device-dark-standing.png"
               pagePath="/"
               fit="contain"
+              naturalHeight
               className="drop-shadow-2xl"
             />
           </div>

@@ -195,6 +195,7 @@ export function Hero({ blocks, ctas }: Props) {
                 pagePath="/"
                 priority
                 fit="contain"
+                naturalHeight
                 className="drop-shadow-2xl"
               />
             </div>
