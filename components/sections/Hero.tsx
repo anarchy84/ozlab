@@ -227,6 +227,7 @@ export function Hero({ blocks, ctas }: Props) {
                 label="매장 설치 이미지"
                 hint="assets/hanwool-hero.png"
                 pagePath="/"
+                fit="contain"
               />
             </div>
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
@@ -237,6 +238,7 @@ export function Hero({ blocks, ctas }: Props) {
                 label="오즈랩페이 단말기"
                 hint="assets/device-okpos-pointing.png"
                 pagePath="/"
+                fit="contain"
               />
             </div>
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
@@ -247,6 +249,7 @@ export function Hero({ blocks, ctas }: Props) {
                 label="기능 소개"
                 hint="assets/feature-stack.png"
                 pagePath="/"
+                fit="contain"
               />
             </div>
           </div>
