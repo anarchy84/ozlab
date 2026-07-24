@@ -250,6 +250,7 @@ export default function MediaSlot({
         pagePath:     pagePath ?? null,
         saveTarget,
         uploadPathPrefix,
+        sizeHint:     hint,
       }}
     >
       {inner}

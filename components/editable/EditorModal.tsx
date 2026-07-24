@@ -394,6 +394,18 @@ function ImageUploadForm({
 
   return (
     <div className="space-y-4">
+      {/* 규격 안내 — 이 슬롯에 맞는 이미지 크기·비율 (혼선 방지). 크기 힌트('×' 포함)일 때만 노출 */}
+      {session?.sizeHint?.includes('×') && (
+        <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2.5">
+          <p className="text-sm font-semibold text-amber-900">
+            📐 {session.sizeHint} 크기 또는 같은 비율의 이미지만 업로드하세요.
+          </p>
+          <p className="mt-0.5 text-xs text-amber-700">
+            다른 비율로 올리면 잘리거나 여백이 생길 수 있어요. 표시된 사이즈로 맞춰서 올려주세요.
+          </p>
+        </div>
+      )}
+
       {/* 현재 이미지 */}
       {value.url && (
         <div>

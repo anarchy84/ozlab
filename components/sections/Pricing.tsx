@@ -92,17 +92,16 @@ export function Pricing({ blocks }: Props) {
           </p>
         </div>
 
-        {/* 상품 구성 대표 배너 이미지 (중앙) — 업로드 원본 비율 그대로 (크롭·레터박스 방지) */}
+        {/* 상품 구성 대표 배너 이미지 (중앙) — 고정 16:9, 권장 사이즈로 업로드 시 꽉 참 */}
         <div className="max-w-[900px] mx-auto mb-12 rounded-2xl overflow-hidden shadow-lg bg-ink-50">
           <MediaSlot
             blockKey="home.pricing.lineup"
             value={pickImageOrUndef(blocks, 'home.pricing.lineup')}
             aspect="16/9"
             label="상품 구성 대표 이미지"
-            hint="상품 라인업·제품 배너 이미지 (세로·가로 모두 원본 비율 그대로 노출됩니다)"
+            hint="권장 1600×900 (가로 16:9)"
             pagePath="/"
-            fit="contain"
-            naturalHeight
+            fit="cover"
           />
         </div>
 
@@ -154,7 +153,7 @@ export function Pricing({ blocks }: Props) {
                   value={pickImageOrUndef(blocks, `home.pricing.card${it.idx}.image`)}
                   aspect="1/1"
                   label={`${it.name} 이미지`}
-                  hint="assets/device-netpay.png"
+                  hint="권장 1000×1000 (정사각 1:1)"
                   pagePath="/"
                   fit="contain"
                 />

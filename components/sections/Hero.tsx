@@ -191,11 +191,10 @@ export function Hero({ blocks, ctas }: Props) {
                 value={pickImageOrUndef(blocks, 'home.hero.device')}
                 aspect="3/4"
                 label="히어로 단말기 이미지"
-                hint="assets/hero-vertical.png · 세로형 단말기"
+                hint="권장 900×1200 (세로 3:4)"
                 pagePath="/"
                 priority
                 fit="contain"
-                naturalHeight
                 className="drop-shadow-2xl"
               />
             </div>
@@ -219,17 +218,16 @@ export function Hero({ blocks, ctas }: Props) {
       {/* 비주얼 밴드 — 3 이미지 가로 카드 */}
       <section className="pb-section-tight">
         <div className="container-oz">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
               <MediaSlot
                 blockKey="home.hero.band1"
                 value={pickImageOrUndef(blocks, 'home.hero.band1')}
                 aspect="4/3"
                 label="매장 설치 이미지"
-                hint="매장 설치·현장 사진 (원본 비율 그대로 노출)"
+                hint="권장 1200×900 (가로 4:3)"
                 pagePath="/"
-                fit="contain"
-                naturalHeight
+                fit="cover"
               />
             </div>
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
@@ -238,10 +236,9 @@ export function Hero({ blocks, ctas }: Props) {
                 value={pickImageOrUndef(blocks, 'home.hero.band2')}
                 aspect="4/3"
                 label="오즈랩페이 단말기"
-                hint="단말기 제품 사진 (원본 비율 그대로 노출)"
+                hint="권장 1200×900 (가로 4:3)"
                 pagePath="/"
-                fit="contain"
-                naturalHeight
+                fit="cover"
               />
             </div>
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
@@ -250,10 +247,9 @@ export function Hero({ blocks, ctas }: Props) {
                 value={pickImageOrUndef(blocks, 'home.hero.band3')}
                 aspect="4/3"
                 label="기능 소개"
-                hint="기능 소개 이미지 (원본 비율 그대로 노출)"
+                hint="권장 1200×900 (가로 4:3)"
                 pagePath="/"
-                fit="contain"
-                naturalHeight
+                fit="cover"
               />
             </div>
           </div>

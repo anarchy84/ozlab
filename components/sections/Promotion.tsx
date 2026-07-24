@@ -113,7 +113,7 @@ export function Promotion({ blocks, ctas }: Props) {
               value={pickImageOrUndef(blocks, 'home.promotion.image')}
               aspect="1/1"
               label="0원 프로모션"
-              hint="assets/zero-promo.png"
+              hint="권장 1200×1200 (정사각 1:1)"
               pagePath="/"
               fit="contain"
               className="drop-shadow-2xl"

@@ -81,6 +81,11 @@ export interface EditSession {
    * packages 처럼 blockKey 가 가짜 식별자일 때 명시적으로 지정.
    */
   uploadPathPrefix?: string
+  /**
+   * 이미지 업로드 시 권장 크기·비율 안내 문구 (예: '권장 1200×900 (가로 4:3)').
+   * 에디터 모달 상단에 규격 안내로 노출 → 팀원이 맞는 사이즈로 올리도록 유도.
+   */
+  sizeHint?: string
 }
 
 interface EditorContextValue {

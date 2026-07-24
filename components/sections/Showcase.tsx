@@ -148,10 +148,9 @@ export function Showcase({ blocks, ctas }: Props) {
               value={pickImageOrUndef(blocks, 'home.showcase.device')}
               aspect="3/4"
               label="오즈랩페이 단말기 (다크)"
-              hint="assets/device-dark-standing.png"
+              hint="권장 900×1200 (세로 3:4)"
               pagePath="/"
               fit="contain"
-              naturalHeight
               className="drop-shadow-2xl"
             />
           </div>
