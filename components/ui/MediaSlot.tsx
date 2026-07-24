@@ -88,6 +88,12 @@ interface MediaSlotProps {
   fill?: boolean
   /** 이미지 object-fit */
   fit?: 'cover' | 'contain'
+  /**
+   * 이미지가 있을 때 고정 비율 박스를 쓰지 않고 원본 비율 그대로 렌더.
+   * 사용자가 임의 비율 사진을 올리는 슬롯(대표 배너 등)에서 크롭·레터박스 방지.
+   * (이미지 없을 때는 aspect 플레이스홀더 유지)
+   */
+  naturalHeight?: boolean
   /** 아이콘 오버라이드 */
   icon?: string
   /** 추가 className (컨테이너) */
@@ -124,6 +130,7 @@ export default function MediaSlot({
   sizes,
   fill = true,
   fit = 'cover',
+  naturalHeight = false,
   icon,
   className,
   imgClassName,
@@ -144,6 +151,15 @@ export default function MediaSlot({
   // 실제 렌더할 이미지 URL 결정
   // value.fallback_url 이 있으면 <picture> 로 WebP+PNG 병행
   const hasImage = !!(value && value.url)
+  // naturalHeight: 이미지가 있으면 고정 비율 박스 대신 원본 비율 그대로 (크롭·레터박스 방지)
+  const useNaturalHeight = naturalHeight && hasImage
+  const imgClass = useNaturalHeight
+    ? cn('block w-full h-auto', imgClassName)
+    : cn(
+        'absolute inset-0 w-full h-full',
+        fit === 'cover' ? 'object-cover' : 'object-contain',
+        imgClassName,
+      )
   const responsiveSrcSet = value?.url ? buildSupabaseTransformSrcSet(value.url) : null
   const responsiveSrc = value?.url ? buildSupabaseTransformUrl(value.url, 960) : null
   const effectiveSizes = sizes ?? (responsiveSrcSet ? DEFAULT_RESPONSIVE_SIZES : undefined)
@@ -166,11 +182,7 @@ export default function MediaSlot({
           fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           sizes={effectiveSizes}
-          className={cn(
-            'absolute inset-0 w-full h-full',
-            fit === 'cover' ? 'object-cover' : 'object-contain',
-            imgClassName,
-          )}
+          className={imgClass}
         />
       </picture>
     ) : (
@@ -185,11 +197,7 @@ export default function MediaSlot({
         decoding="async"
         srcSet={responsiveSrcSet ?? undefined}
         sizes={effectiveSizes}
-        className={cn(
-          'absolute inset-0 w-full h-full',
-          fit === 'cover' ? 'object-cover' : 'object-contain',
-          imgClassName,
-        )}
+        className={imgClass}
       />
     )
   ) : null
@@ -211,11 +219,13 @@ export default function MediaSlot({
       )
 
   const baseClassName = cn(
-    'relative overflow-hidden',
+    'relative',
+    !useNaturalHeight && 'overflow-hidden',
     !fill && 'inline-block',
     className,
   )
-  const baseStyle: CSSProperties = { aspectRatio: aspect }
+  // naturalHeight 모드(이미지 있음): 고정 비율 제거 → 컨테이너가 이미지 원본 높이를 따라감
+  const baseStyle: CSSProperties = useNaturalHeight ? {} : { aspectRatio: aspect }
 
   // blockKey 없으면 편집 불가 — 그냥 내용만 렌더
   if (!blockKey) {

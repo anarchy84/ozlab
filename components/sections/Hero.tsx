@@ -218,16 +218,17 @@ export function Hero({ blocks, ctas }: Props) {
       {/* 비주얼 밴드 — 3 이미지 가로 카드 */}
       <section className="pb-section-tight">
         <div className="container-oz">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
               <MediaSlot
                 blockKey="home.hero.band1"
                 value={pickImageOrUndef(blocks, 'home.hero.band1')}
                 aspect="4/3"
                 label="매장 설치 이미지"
-                hint="assets/hanwool-hero.png"
+                hint="매장 설치·현장 사진 (원본 비율 그대로 노출)"
                 pagePath="/"
                 fit="contain"
+                naturalHeight
               />
             </div>
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
@@ -236,9 +237,10 @@ export function Hero({ blocks, ctas }: Props) {
                 value={pickImageOrUndef(blocks, 'home.hero.band2')}
                 aspect="4/3"
                 label="오즈랩페이 단말기"
-                hint="assets/device-okpos-pointing.png"
+                hint="단말기 제품 사진 (원본 비율 그대로 노출)"
                 pagePath="/"
                 fit="contain"
+                naturalHeight
               />
             </div>
             <div className="rounded-xl overflow-hidden bg-ink-50 shadow-sm">
@@ -247,9 +249,10 @@ export function Hero({ blocks, ctas }: Props) {
                 value={pickImageOrUndef(blocks, 'home.hero.band3')}
                 aspect="4/3"
                 label="기능 소개"
-                hint="assets/feature-stack.png"
+                hint="기능 소개 이미지 (원본 비율 그대로 노출)"
                 pagePath="/"
                 fit="contain"
+                naturalHeight
               />
             </div>
           </div>

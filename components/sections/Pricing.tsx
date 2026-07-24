@@ -92,16 +92,17 @@ export function Pricing({ blocks }: Props) {
           </p>
         </div>
 
-        {/* 상품 구성 대표 배너 이미지 (중앙) */}
+        {/* 상품 구성 대표 배너 이미지 (중앙) — 업로드 원본 비율 그대로 (크롭·레터박스 방지) */}
         <div className="max-w-[900px] mx-auto mb-12 rounded-2xl overflow-hidden shadow-lg bg-ink-50">
           <MediaSlot
             blockKey="home.pricing.lineup"
             value={pickImageOrUndef(blocks, 'home.pricing.lineup')}
             aspect="16/9"
             label="상품 구성 대표 이미지"
-            hint="상품 라인업·제품 배너 이미지 (가로형 권장)"
+            hint="상품 라인업·제품 배너 이미지 (세로·가로 모두 원본 비율 그대로 노출됩니다)"
             pagePath="/"
             fit="contain"
+            naturalHeight
           />
         </div>
 
