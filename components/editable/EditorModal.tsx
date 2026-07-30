@@ -394,14 +394,15 @@ function ImageUploadForm({
 
   return (
     <div className="space-y-4">
-      {/* 규격 안내 — 이 슬롯에 맞는 이미지 크기·비율 (혼선 방지). 크기 힌트('×' 포함)일 때만 노출 */}
+      {/* 규격 안내 — 권장 크기는 화질 기준. 비율은 슬롯이 이미지 원본에 맞춰 자동 조정된다. */}
       {session?.sizeHint?.includes('×') && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2.5">
-          <p className="text-sm font-semibold text-amber-900">
-            📐 {session.sizeHint} 크기 또는 같은 비율의 이미지만 업로드하세요.
+        <div className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2.5">
+          <p className="text-sm font-semibold text-emerald-900">
+            📐 권장 크기 {session.sizeHint} — 다른 비율로 올려도 잘리지 않습니다.
           </p>
-          <p className="mt-0.5 text-xs text-amber-700">
-            다른 비율로 올리면 잘리거나 여백이 생길 수 있어요. 표시된 사이즈로 맞춰서 올려주세요.
+          <p className="mt-0.5 text-xs text-emerald-700">
+            이미지는 원본 비율 그대로 표시되고, 슬롯 높이가 이미지에 맞춰 자동으로 조정됩니다.
+            권장 크기는 화질 기준이니 그보다 작은 이미지만 피해 주세요.
           </p>
         </div>
       )}

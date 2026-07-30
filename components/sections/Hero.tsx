@@ -185,7 +185,9 @@ export function Hero({ blocks, ctas }: Props) {
           {/* 비주얼 (단말기 + 떠다니는 태그) */}
           <div className="relative aspect-square lg:aspect-[1/1.1] flex items-center justify-center">
             <div className="hero-device-bg" aria-hidden="true" />
-            <div className="relative z-[2] w-full max-w-[560px]">
+            {/* max-h-full : 세로로 긴 이미지를 올려도 부모 비율 박스를 넘어 태그와 겹치지 않게
+                (넘칠 때는 object-contain 으로 축소되므로 짤리지 않음) */}
+            <div className="relative z-[2] w-full max-w-[560px] max-h-full">
               <MediaSlot
                 blockKey="home.hero.device"
                 value={pickImageOrUndef(blocks, 'home.hero.device')}
@@ -195,7 +197,7 @@ export function Hero({ blocks, ctas }: Props) {
                 pagePath="/"
                 priority
                 fit="contain"
-                className="drop-shadow-2xl"
+                className="drop-shadow-2xl max-h-full"
               />
             </div>
 

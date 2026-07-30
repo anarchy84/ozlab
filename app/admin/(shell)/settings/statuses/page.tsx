@@ -52,7 +52,7 @@ export default async function StatusesPage() {
         <h2 className="font-semibold text-ink-100 mb-2">자동화 플래그 설명</h2>
         <ul className="space-y-1 list-disc pl-5">
           <li><strong>알림톡</strong> — 이 상태로 변경 시 카카오 알림톡 자동 발송 (Phase B 활성화)</li>
-          <li><strong>가망</strong> — "가망 고객" 자동 분류 (대시보드 KPI)</li>
+          <li><strong>가망</strong> — &ldquo;가망 고객&rdquo; 자동 분류 (대시보드 KPI)</li>
           <li><strong>전환</strong> — 개통/매출 카운트 (ROAS 계산)</li>
           <li><strong>허수</strong> — 허수율 카운트</li>
           <li><strong>재통화</strong> — 재통화 큐 자동 등록</li>

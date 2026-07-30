@@ -92,7 +92,8 @@ export function Pricing({ blocks }: Props) {
           </p>
         </div>
 
-        {/* 상품 구성 대표 배너 이미지 (중앙) — 고정 16:9, 권장 사이즈로 업로드 시 꽉 참 */}
+        {/* 상품 구성 대표 배너 이미지 (중앙) — 16:9 는 플레이스홀더 기준값이고,
+            실제 이미지는 원본 비율대로 렌더된다 (MediaSlot adaptRatio) */}
         <div className="max-w-[900px] mx-auto mb-12 rounded-2xl overflow-hidden shadow-lg bg-ink-50">
           <MediaSlot
             blockKey="home.pricing.lineup"
@@ -151,7 +152,7 @@ export function Pricing({ blocks }: Props) {
                 <MediaSlot
                   blockKey={`home.pricing.card${it.idx}.image`}
                   value={pickImageOrUndef(blocks, `home.pricing.card${it.idx}.image`)}
-                  aspect="1/1"
+                  aspect="auto"
                   label={`${it.name} 이미지`}
                   hint="권장 1000×1000 (정사각 1:1)"
                   pagePath="/"

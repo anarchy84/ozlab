@@ -198,11 +198,10 @@
   .price-card h3 {
     @apply text-ink-900 text-base font-bold mb-4 min-h-[48px];
   }
+  /* 카드 그리드 높이 정렬을 위해 높이는 고정 — 내부 MediaSlot 이 aspect="auto" + object-contain
+     으로 원본 비율을 지키며 축소하므로 별도 img 규칙을 두지 않는다 (짤림 방지) */
   .price-img {
     @apply my-4 flex items-center justify-center h-32;
-  }
-  .price-img img {
-    @apply max-h-full w-auto;
   }
   .price-orig {
     @apply text-ink-400 text-xs line-through mb-1;
